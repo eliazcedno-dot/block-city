@@ -1,3 +1,11 @@
+## 2026-12-03 — Testable vehicle exit placement
+
+- Extracted vehicle exit candidate generation and building-footprint clearance checks into a dependency-free gameplay helper.
+- Added regression coverage for heading rotation, blocked first exits, clear exits, and the fully blocked case.
+- Extended the CI test command to run both steering and vehicle-exit tests.
+
+**Verification:** source changes are committed. The new Node tests and GitHub Actions build/deployment have not yet been run or confirmed in this environment.
+
 ## 2026-11-26 — Correct arcade steering controls
 
 - Fixed the vehicle's reversed A/D steering: A now turns left and D turns right when driving forward, with reverse motion retaining the expected steering response.
