@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "test": "node --test src/gameplay/vehicle-controls.test.mjs",
+    "test": "node --test src/gameplay/vehicle-controls.test.mjs src/gameplay/vehicle-exits.test.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0"
   },
