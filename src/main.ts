@@ -4,6 +4,7 @@ import { StartRenderer } from '@divinevoxel/vlox/Init/StartRenderer';
 import type { TextureData } from '@divinevoxel/vlox/Textures/Texture.types';
 import type { VoxelData } from '@divinevoxel/vlox/Voxels';
 import { getVehicleSteeringInput } from './gameplay/vehicle-controls.js';
+import { getSafeVehicleExit } from './gameplay/vehicle-exits.js';
 import './style.css';
 
 const canvas=document.querySelector<HTMLCanvasElement>('#game')!;
@@ -59,17 +60,9 @@ function interact(){if(inCar)return;const hit=scene.pickWithRay(camera.getForwar
 function toggleCar(){
  if(inCar){
   const heading=car.rotation.y;
-  const right=new Vector3(Math.cos(heading),0,-Math.sin(heading));
-  const forward=new Vector3(Math.sin(heading),0,Math.cos(heading));
-  const exits=[
-   car.position.add(right.scale(3)),
-   car.position.subtract(right.scale(3)),
-   car.position.add(forward.scale(3.5)),
-   car.position.subtract(forward.scale(3.5))
-  ];
-  const safeExit=exits.find(p=>!collides(p.x,p.z,.34,.34));
+  const safeExit=getSafeVehicleExit(car.position,heading,bounds);
   if(!safeExit){notify('No safe space to exit. Move the car away from buildings.');return}
-  inCar=false;speed=0;camera.position.copyFrom(safeExit);camera.position.y=62.65;
+  inCar=false;speed=0;camera.position.set(safeExit.x,62.65,safeExit.z);
   yaw=heading;camera.rotation.set(pitch,yaw,0);notify('Exited vehicle');
  }else if(Vector3.Distance(camera.position,car.position)<=4.5){
   inCar=true;speed=0;notify('Vehicle entered — WASD drive · F exit');
