@@ -1,3 +1,12 @@
+## 2026-12-17 — First-person movement regression coverage
+
+- Extracted WASD-to-world movement direction into a dependency-free helper used by the Babylon.js player loop.
+- Normalizes diagonal input so holding two movement keys does not increase walking or sprinting speed.
+- Added tests for forward movement, strafing, camera yaw, diagonal normalization, and neutral input.
+- Added the new test file to the existing `npm test` command so CI runs it before the build.
+
+**Verification:** source updates are committed. The five new tests have not yet been run against the repository checkout, and no fresh Actions build or browser gameplay test is confirmed.
+
 ## 2026-12-03 — Testable vehicle exit placement
 
 - Extracted vehicle exit candidate generation and building-footprint clearance checks into a dependency-free gameplay helper.
