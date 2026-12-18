@@ -5,6 +5,7 @@ import type { TextureData } from '@divinevoxel/vlox/Textures/Texture.types';
 import type { VoxelData } from '@divinevoxel/vlox/Voxels';
 import { getVehicleSteeringInput } from './gameplay/vehicle-controls.js';
 import { getSafeVehicleExit } from './gameplay/vehicle-exits.js';
+import { getWalkVector } from './gameplay/player-movement.js';
 import './style.css';
 
 const canvas=document.querySelector<HTMLCanvasElement>('#game')!;
@@ -78,7 +79,7 @@ scene.onBeforeRenderObservable.add(()=>{const dt=Math.min(engine.getDeltaTime()/
  const grip=Math.min(1,Math.abs(speed)/2.2),heading=car.rotation.y+steer*1.7*grip*dt*Math.sign(speed||1),next=car.position.clone();move(next,Math.sin(heading)*speed*dt,Math.cos(heading)*speed*dt,1.15,2.15);
  if(next.x!==car.position.x||next.z!==car.position.z){car.position.x=next.x;car.position.z=next.z;car.rotation.y=heading}else speed*= -.12;
  camera.position.copyFrom(car.position.add(new Vector3(-Math.sin(car.rotation.y)*5.2,2.7,-Math.cos(car.rotation.y)*5.2)));camera.setTarget(car.position.add(new Vector3(0,.8,0)));yaw=car.rotation.y;
- }else{const forward=new Vector3(Math.sin(yaw),0,Math.cos(yaw)),right=new Vector3(Math.cos(yaw),0,-Math.sin(yaw));let v=forward.scale(f).add(right.scale(s));if(v.lengthSquared()>1)v.normalize();const speedWalk=keys.has('ShiftLeft')?7:4.4;move(camera.position,v.x*speedWalk*dt,v.z*speedWalk*dt,.34,.34);
+ }else{const v=getWalkVector(yaw,f,s);const speedWalk=keys.has('ShiftLeft')?7:4.4;move(camera.position,v.x*speedWalk*dt,v.z*speedWalk*dt,.34,.34);
  if(keys.has('Space')&&ground){vy=5.5;ground=false}vy-=16*dt;camera.position.y+=vy*dt;if(camera.position.y<=62.65){camera.position.y=62.65;vy=0;ground=true}camera.rotation.set(pitch,yaw,0)}
 });
 engine.runRenderLoop(()=>scene.render());window.addEventListener('resize',()=>engine.resize());boot().catch(e=>{console.error(e);notify('Voxel engine failed to start. Check console.')});
