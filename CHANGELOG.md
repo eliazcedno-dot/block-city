@@ -1,3 +1,12 @@
+## 2026-12-24 — Testable NPC mission interaction
+
+- Extracted the mission contact's six-unit interaction-range check into a small gameplay helper shared by E-key ray interaction and direct pointer clicks.
+- Added a finite-distance guard so invalid ray distances cannot activate the contact.
+- Extracted the one-time $250 reward decision and added four regression tests for range boundaries, invalid distances, custom ranges, and repeat completion.
+- Added the new tests to `npm test`, which is already run by GitHub Actions before the build.
+
+**Verification:** four new Node.js tests passed locally against the exact helper file. A full repository install/build and browser gameplay test have not yet been run in this environment; the next GitHub Actions run must confirm integration.
+
 ## 2026-12-17 — First-person movement regression coverage
 
 - Extracted WASD-to-world movement direction into a dependency-free helper used by the Babylon.js player loop.
