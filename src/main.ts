@@ -58,7 +58,7 @@ let done=false,inCar=false,yaw=0,pitch=0,vy=0,ground=true,speed=0;const keys=new
 const collides=(x:number,z:number,rx:number,rz:number)=>bounds.some(b=>x+rx>b.minX&&x-rx<b.maxX&&z+rz>b.minZ&&z-rz<b.maxZ);
 function move(p:Vector3,dx:number,dz:number,rx:number,rz:number){if(!collides(p.x+dx,p.z,rx,rz))p.x+=dx;if(!collides(p.x,p.z+dz,rx,rz))p.z+=dz}
 function mission(){const reward=getContactMissionReward(done);if(reward>0){done=true;objective.textContent='MISSION COMPLETE — FIRST CONTACT';marker.dispose();notify(`CONTACT: Reward ${reward} — take the red car for a drive.`)}else notify('CONTACT: The garage is down the block.')}
-function interact(){if(inCar)return;const hit=scene.pickWithRay(camera.getForwardRay(6),(m:AbstractMesh)=>m.metadata?.kind==='contact');if(hit?.hit)mission();else notify('Aim at the gold contact within 6 blocks and press E.')}
+function interact(){if(inCar)return;const hit=scene.pickWithRay(camera.getForwardRay(6),(m:AbstractMesh)=>m.metadata?.kind==='contact');if(hit?.hit&&isContactInRange(hit.distance??Infinity))mission();else notify('Aim at the gold contact within 6 blocks and press E.')}
 function toggleCar(){
  if(inCar){
   const heading=car.rotation.y;
