@@ -6,6 +6,7 @@ import type { VoxelData } from '@divinevoxel/vlox/Voxels';
 import { getVehicleSteeringInput } from './gameplay/vehicle-controls.js';
 import { getSafeVehicleExit } from './gameplay/vehicle-exits.js';
 import { getWalkVector } from './gameplay/player-movement.js';
+import { getContactMissionReward, isContactInRange } from './gameplay/contact-interaction.js';
 import './style.css';
 
 const canvas=document.querySelector<HTMLCanvasElement>('#game')!;
@@ -56,7 +57,7 @@ let timer=0;function notify(s:string){toast.textContent=s;toast.classList.add('s
 let done=false,inCar=false,yaw=0,pitch=0,vy=0,ground=true,speed=0;const keys=new Set<string>();
 const collides=(x:number,z:number,rx:number,rz:number)=>bounds.some(b=>x+rx>b.minX&&x-rx<b.maxX&&z+rz>b.minZ&&z-rz<b.maxZ);
 function move(p:Vector3,dx:number,dz:number,rx:number,rz:number){if(!collides(p.x+dx,p.z,rx,rz))p.x+=dx;if(!collides(p.x,p.z+dz,rx,rz))p.z+=dz}
-function mission(){if(!done){done=true;objective.textContent='MISSION COMPLETE — FIRST CONTACT';marker.dispose();notify('CONTACT: Reward $250 — take the red car for a drive.')}else notify('CONTACT: The garage is down the block.')}
+function mission(){const reward=getContactMissionReward(done);if(reward>0){done=true;objective.textContent='MISSION COMPLETE — FIRST CONTACT';marker.dispose();notify(`CONTACT: Reward ${reward} — take the red car for a drive.`)}else notify('CONTACT: The garage is down the block.')}
 function interact(){if(inCar)return;const hit=scene.pickWithRay(camera.getForwardRay(6),(m:AbstractMesh)=>m.metadata?.kind==='contact');if(hit?.hit)mission();else notify('Aim at the gold contact within 6 blocks and press E.')}
 function toggleCar(){
  if(inCar){
@@ -73,7 +74,7 @@ canvas.addEventListener('click',()=>{if(!document.pointerLockElement)void canvas
 document.addEventListener('mousemove',e=>{if(!document.pointerLockElement||inCar)return;yaw+=e.movementX*.0022;pitch=Math.max(-1.48,Math.min(1.48,pitch-e.movementY*.0022));camera.rotation.set(pitch,yaw,0)});
 window.addEventListener('keydown',e=>{keys.add(e.code);if(['KeyW','KeyA','KeyS','KeyD','Space'].includes(e.code))e.preventDefault();if(e.code==='KeyE'&&!e.repeat)interact();if(e.code==='KeyF'&&!e.repeat)toggleCar()});
 window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
-scene.onPointerObservable.add((i:any)=>{const m=i.pickInfo?.pickedMesh as AbstractMesh|null;if(!inCar&&i.type===PointerEventTypes.POINTERDOWN&&i.pickInfo?.hit&&m?.metadata?.kind==='contact'&&(i.pickInfo.distance??99)<=6)mission()});
+scene.onPointerObservable.add((i:any)=>{const m=i.pickInfo?.pickedMesh as AbstractMesh|null;if(!inCar&&i.type===PointerEventTypes.POINTERDOWN&&i.pickInfo?.hit&&m?.metadata?.kind==='contact'&&isContactInRange(i.pickInfo.distance??Infinity))mission()});
 scene.onBeforeRenderObservable.add(()=>{const dt=Math.min(engine.getDeltaTime()/1000,.05),f=Number(keys.has('KeyW'))-Number(keys.has('KeyS')),s=Number(keys.has('KeyD'))-Number(keys.has('KeyA'));
  if(inCar){const throttle=f,steer=getVehicleSteeringInput(keys);if(throttle>0)speed=Math.min(11,speed+8*dt);else if(throttle<0)speed=Math.max(-4.5,speed-9*dt);else speed=Math.abs(speed)<.08?0:speed-Math.sign(speed)*Math.min(Math.abs(speed),3.2*dt);
  const grip=Math.min(1,Math.abs(speed)/2.2),heading=car.rotation.y+steer*1.7*grip*dt*Math.sign(speed||1),next=car.position.clone();move(next,Math.sin(heading)*speed*dt,Math.cos(heading)*speed*dt,1.15,2.15);
