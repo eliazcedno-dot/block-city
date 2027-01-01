@@ -3,8 +3,8 @@
 ## Live build status
 
 - **Play in browser:** https://eliazcedno-dot.github.io/block-city/
-- The last confirmed successful GitHub Actions Pages run is [run 42140655218](https://github.com/eliazcedno-dot/block-city/actions/runs/42140655218); its install, build, artifact upload, and deployment steps all passed before the NPC-picking and vehicle-exit-safety changes.
-- Both newer changes are now in `main`, but their Actions results have not yet been verified. Check [Actions](https://github.com/eliazcedno-dot/block-city/actions) before assuming the live page contains them.
+- The latest verified workflow for the December 25, 2026 source commit [2c3ebcb](https://github.com/eliazcedno-dot/block-city/commit/2c3ebcb4f11546f67bf6d5bddacd4a78f7a9aebc) passed all 17 gameplay-helper tests but **failed during TypeScript compilation** because declarations were missing for two JavaScript helper modules.
+- TypeScript declarations for those helpers have now been added. A new workflow run must confirm the build and deployment before the live page can be considered updated.
 - The published page has not yet had a manual browser gameplay smoke test. Treat DVE worker/world startup and in-game controls as implemented in the prototype but not yet runtime-verified.
 
 A browser-game starter built around **Divine Voxel Engine (Vlox)** and its Babylon.js renderer.
