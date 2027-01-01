@@ -1,3 +1,11 @@
+## 2026-12-31 — Restore the TypeScript build after gameplay helper extraction
+
+- Inspected the failed GitHub Actions run for the December 25 commit: all 17 gameplay-helper tests passed, but `tsc -b` failed with TS7016 for `player-movement.js` and `contact-interaction.js` because strict TypeScript could not find declaration files.
+- Added matching `.d.ts` declarations for both JavaScript helpers, preserving the existing dependency-free Node test modules and runtime imports.
+- Updated the README to record the actual failed run and clarify that a fresh workflow must pass before deployment is confirmed.
+
+**Verification:** the failure was confirmed from GitHub Actions job logs. The declarations are committed; the next Actions run must verify TypeScript compilation, Vite build, and deployment. No browser gameplay test was run.
+
 ## 2026-12-24 — Testable NPC mission interaction
 
 - Extracted the mission contact's six-unit interaction-range check into a small gameplay helper shared by E-key ray interaction and direct pointer clicks.
